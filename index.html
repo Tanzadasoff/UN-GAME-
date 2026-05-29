@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>UNODC: Global Assembly | Diplomatic Simulator</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+<div id="app">
+    <!-- MAIN MENU SCENE -->
+    <div id="mainMenu" class="scene active">
+        <div class="menu-bg"></div>
+        <div class="menu-container">
+            <div class="emblem"><i class="fas fa-globe-americas"></i><i class="fas fa-balance-scale"></i></div>
+            <h1 class="game-title">UNODC: <span>Global Assembly</span></h1>
+            <p class="subtitle">Дипломатический симулятор | Модель ООН</p>
+            <div class="menu-buttons">
+                <button id="startMissionBtn" class="menu-btn primary"><i class="fas fa-play"></i> Start Mission</button>
+                <button id="howToPlayBtn" class="menu-btn secondary"><i class="fas fa-question-circle"></i> How to Play</button>
+            </div>
+            <div class="footer-note">© 2025 UNODC Simulation — Strategic Diplomacy</div>
+        </div>
+    </div>
+
+    <!-- HOW TO PLAY MODAL (simple overlay) -->
+    <div id="howToModal" class="modal hidden">
+        <div class="modal-card glass">
+            <h3><i class="fas fa-info-circle"></i> Как играть</h3>
+            <p>Вы — делегат страны в комитете UNODC. Ваша цель: добиться принятия резолюции по предотвращению youth drug use через переговоры, выступления и дипломатию.</p>
+            <ul>
+                <li><strong>Зал комитета</strong> — речи, поднятие таблички, вопросы, caucus, драфт резолюции.</li>
+                <li><strong>Лобби</strong> — неформальные переговоры с NPC, влияйте на их support/trust.</li>
+                <li><strong>Drafting Room</strong> — собирайте резолюцию из пунктов, смотрите влияние.</li>
+                <li><strong>Медиа / Общественность</strong> — отвечайте прессе и активистам.</li>
+                <li><strong>Карта наркотрафика</strong> — получайте бонусы к аргументам.</li>
+                <li><strong>Кризисы</strong> — реагируйте на неожиданные события.</li>
+                <li><strong>Финальное голосование</strong> — итоговая оценка и титул.</li>
+            </ul>
+            <button id="closeModalBtn" class="close-modal">Понятно</button>
+        </div>
+    </div>
+
+    <!-- DELEGATE BRIEFING SCENE -->
+    <div id="briefingScene" class="scene">
+        <div class="briefing-container glass">
+            <h2><i class="fas fa-id-card"></i> Delegate Briefing Folder</h2>
+            <div id="briefingContent" class="briefing-grid"></div>
+            <button id="acceptBriefingBtn" class="action-btn">Приступить к заседанию →</button>
+        </div>
+    </div>
+
+    <!-- MAIN HUB: комитет + навигация по вкладкам (динамическая) -->
+    <div id="hubScene" class="scene">
+        <div class="hub-header glass">
+            <div class="delegate-status"><i class="fas fa-user-tie"></i> <span id="delegateCountryLabel">Loading...</span> | <span id="delegateBlocLabel"></span></div>
+            <div class="hub-tabs">
+                <button data-tab="committee" class="tab-btn active"><i class="fas fa-chalkboard"></i> Committee Hall</button>
+                <button data-tab="lobby" class="tab-btn"><i class="fas fa-handshake"></i> Negotiation Lobby</button>
+                <button data-tab="drafting" class="tab-btn"><i class="fas fa-file-alt"></i> Drafting Room</button>
+                <button data-tab="media" class="tab-btn"><i class="fas fa-newspaper"></i> Media Corner</button>
+                <button data-tab="outside" class="tab-btn"><i class="fas fa-tree"></i> Public Space</button>
+                <button data-tab="map" class="tab-btn"><i class="fas fa-map"></i> Drug Policy Map</button>
+                <button data-tab="crisis" class="tab-btn"><i class="fas fa-bolt"></i> Crisis Log</button>
+            </div>
+        </div>
+        <div class="hub-content">
+            <!-- COMMITTEE HALL -->
+            <div id="committeeTab" class="tab-pane active">
+                <div class="committee-hall glass">
+                    <div class="hall-backdrop"></div>
+                    <div class="hall-actions">
+                        <button class="action-btn" id="deliverSpeechBtn"><i class="fas fa-microphone-alt"></i> Deliver Speech</button>
+                        <button class="action-btn" id="raisePlacardBtn"><i class="fas fa-hand-paper"></i> Raise Placard</button>
+                        <button class="action-btn" id="pointOfInfoBtn"><i class="fas fa-question-circle"></i> Point of Info</button>
+                        <button class="action-btn" id="rightOfReplyBtn"><i class="fas fa-reply"></i> Right of Reply</button>
+                        <button class="action-btn" id="sendNoteBtn"><i class="fas fa-envelope"></i> Send Note</button>
+                        <button class="action-btn" id="modCaucusBtn"><i class="fas fa-comments"></i> Mod. Caucus</button>
+                        <button class="action-btn" id="unmodCaucusBtn"><i class="fas fa-users"></i> Unmod. Caucus</button>
+                        <button class="action-btn" id="openDraftBtn"><i class="fas fa-file-signature"></i> Open Draft Resolution</button>
+                        <button class="action-btn" id="voteNowBtn"><i class="fas fa-check-double"></i> Final Vote</button>
+                        <button class="action-btn" id="supportMapBtn"><i class="fas fa-chart-line"></i> Support Map</button>
+                    </div>
+                    <div id="speechFeedback" class="info-panel"></div>
+                    <div id="caucusFeedback" class="info-panel"></div>
+                </div>
+            </div>
+
+            <!-- NEGOTIATION LOBBY -->
+            <div id="lobbyTab" class="tab-pane">
+                <div class="lobby-container glass">
+                    <h3>🤝 Неформальные переговоры</h3>
+                    <div id="npcList" class="npc-grid"></div>
+                    <div id="dialogModal" class="dialog-modal hidden">
+                        <div class="dialog-card glass">
+                            <h4 id="dialogNPCName"></h4>
+                            <p id="dialogText"></p>
+                            <div id="dialogOptions" class="dialog-options"></div>
+                            <button id="closeDialogBtn" class="close-dialog">Закрыть</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DRAFTING ROOM -->
+            <div id="draftingTab" class="tab-pane">
+                <div class="drafting-container glass">
+                    <div class="clause-pool">
+                        <h4>Preambulatory Clauses</h4>
+                        <div id="preambulatoryList" class="clause-list"></div>
+                        <h4>Operative Clauses</h4>
+                        <div id="operativeList" class="clause-list"></div>
+                    </div>
+                    <div class="current-draft">
+                        <h4>Ваша резолюция</h4>
+                        <div id="draftClauses" class="draft-clauses"></div>
+                        <div id="clausePreview" class="preview-box"></div>
+                        <button id="saveDraftBtn" class="action-btn small">Сохранить Draft</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MEDIA CORNER -->
+            <div id="mediaTab" class="tab-pane">
+                <div class="media-container glass">
+                    <h3><i class="fas fa-microphone"></i> Пресс-конференция</h3>
+                    <div id="mediaQuestion" class="media-question"></div>
+                    <div id="mediaOptions" class="media-options"></div>
+                    <div id="mediaFeedback" class="info-panel"></div>
+                </div>
+            </div>
+
+            <!-- OUTSIDE PUBLIC SPACE -->
+            <div id="outsideTab" class="tab-pane">
+                <div class="outside-container glass">
+                    <h3><i class="fas fa-city"></i> Перед зданием ООН</h3>
+                    <div id="publicEvent" class="public-event"></div>
+                    <div id="publicChoices" class="public-choices"></div>
+                    <div id="humanConsequences" class="consequence-panel"></div>
+                </div>
+            </div>
+
+            <!-- DRUG POLICY MAP -->
+            <div id="mapTab" class="tab-pane">
+                <div class="map-container glass">
+                    <h3>🗺️ Интерактивная карта: наркотрафик и уязвимые зоны</h3>
+                    <div class="map-grid">
+                        <div data-region="centralAsia" class="map-region">Центральная Азия<br><small>trafficking corridor</small></div>
+                        <div data-region="southAsia" class="map-region">Южная Азия<br><small>hotspot</small></div>
+                        <div data-region="eastEurope" class="map-region">Восточная Европа<br><small>vulnerable communities</small></div>
+                        <div data-region="latinAmerica" class="map-region">Латинская Америка<br><small>prevention gap</small></div>
+                    </div>
+                    <div id="mapBonus" class="info-panel">Нажмите на регион, чтобы получить evidence bonus для выступления.</div>
+                </div>
+            </div>
+
+            <!-- CRISIS LOG -->
+            <div id="crisisTab" class="tab-pane">
+                <div class="crisis-container glass">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Система кризисов</h3>
+                    <button id="triggerCrisisBtn" class="action-btn">Проверить / Обработать кризис</button>
+                    <div id="crisisEventDisplay" class="crisis-event"></div>
+                    <div id="crisisResponse" class="crisis-response"></div>
+                </div>
+            </div>
+        </div>
+        <div class="global-stats-bar glass">
+            <span><i class="fas fa-chart-simple"></i> Support: <span id="globalSupport">0</span>%</span>
+            <span><i class="fas fa-handshake"></i> Trust: <span id="globalTrust">0</span>%</span>
+            <span><i class="fas fa-globe"></i> Public Image: <span id="globalPublicImage">50</span></span>
+            <span><i class="fas fa-newspaper"></i> Media Pressure: <span id="globalMediaPressure">0</span></span>
+        </div>
+    </div>
+
+    <!-- FINAL VOTING SCENE -->
+    <div id="votingScene" class="scene">
+        <div class="voting-container glass">
+            <h2>Финальное голосование по резолюции</h2>
+            <div id="votingStats" class="voting-stats"></div>
+            <div class="vote-buttons">
+                <button id="voteForBtn" class="vote-btn for">Vote FOR</button>
+                <button id="voteAgainstBtn" class="vote-btn against">Vote AGAINST</button>
+                <button id="voteAbstainBtn" class="vote-btn abstain">Abstain</button>
+            </div>
+            <div id="voteResult" class="vote-result"></div>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
